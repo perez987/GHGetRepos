@@ -39,6 +39,10 @@ struct OutputLogView: View {
 
     let lines: [String]
     let emptyStateText: String
+    /// Centers the log as a block sized to its widest line, keeping lines left-aligned.
+    /// Suited to short, tabular output; long lines still wrap at the available width.
+    var centersContent = false
+    var textStyle: Font.TextStyle = .footnote
     private let bottomAnchorID = "output-log-bottom-anchor"
     @State private var contentSize: CGSize = .zero
 
@@ -50,6 +54,7 @@ struct OutputLogView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         if lines.isEmpty {
                             Text(emptyStateText)
+                                .font(.title3)
                                 .foregroundStyle(.secondary)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.top, 4)
@@ -59,21 +64,23 @@ struct OutputLogView: View {
                                 line in
                                 Text(verbatim: line)
                                     .font(
-                                        .system(.footnote, design: .monospaced)
+                                        .system(textStyle, design: .monospaced)
                                     )
                                     .frame(
-                                        maxWidth: .infinity,
+                                        maxWidth: centersContent ? nil : .infinity,
                                         alignment: .leading
                                     )
                                     .id("line-\(index)")
                             }
                         }
+                        // Fixed width so the anchor never widens a centered block.
                         Color.clear
-                            .frame(height: 1)
+                            .frame(width: 1, height: 1)
                             .padding(.bottom, 18)
                             .id(bottomAnchorID)
                     }
                     .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: centersContent ? .center : .leading)
                     .padding([.top, .horizontal], 18)
                     .background {
                         GeometryReader { geometry in

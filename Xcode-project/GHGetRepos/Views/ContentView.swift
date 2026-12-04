@@ -31,7 +31,6 @@ struct ContentView: View {
                     )
                 }
                 .tag(Tab.totalDownloads)
-            TotalDownloadsView(viewModel: totalDownloadsViewModel)
         }
         // The native tab bar keeps the tab widths measured when it was created, so rebuild it
         // when the language changes to avoid truncating longer translated titles.
@@ -296,7 +295,8 @@ struct RepositoryDownloadsView: View {
 
             OutputLogView(
                 lines: viewModel.outputLines,
-                emptyStateText: settings.text(.outputEmpty)
+                emptyStateText: settings.text(.outputEmpty),
+                textStyle: .body
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(
@@ -603,7 +603,9 @@ struct TotalDownloadsView: View {
 
             OutputLogView(
                 lines: viewModel.outputLines,
-                emptyStateText: settings.text(.reportOutputEmpty)
+                emptyStateText: settings.text(.reportOutputEmpty),
+                centersContent: true,
+                textStyle: .body
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(

@@ -88,8 +88,9 @@ struct DownloadsReportSummary {
 }
 
 struct DownloadsTableFormatter {
-    private static let minimumNameWidth = 45
-    private static let minimumCountWidth = 15
+    private static let minimumNameWidth = 55
+    private static let minimumCountWidth = 10
+    private static let leader: Character = "."
 
     let language: AppLanguage
 
@@ -109,13 +110,13 @@ struct DownloadsTableFormatter {
     }
 
     func repositoryRow(name: String, downloads: Int) -> String {
-        row(name: name, count: String(downloads))
+        leaderRow(name: name, count: String(downloads))
     }
 
     func footer(totalDownloads: Int) -> [String] {
         [
             row(name: String(repeating: "-", count: nameWidth), count: String(repeating: "-", count: countWidth)),
-            row(name: language.text(.totalDownloads).uppercased(with: language.locale), count: String(totalDownloads)),
+            leaderRow(name: language.text(.totalDownloads).uppercased(with: language.locale), count: String(totalDownloads)),
         ]
     }
 
@@ -123,6 +124,15 @@ struct DownloadsTableFormatter {
         let left = truncate(name, to: nameWidth).padding(toLength: nameWidth, withPad: " ", startingAt: 0)
         let right = count.leftPadded(to: countWidth)
         return "\(left) \(right)"
+    }
+
+    /// Joins name and count with a dotted leader so each count is easy to match to its repository.
+    /// Keeps the same total width as `row(name:count:)`, so counts stay right-aligned.
+    private func leaderRow(name: String, count: String) -> String {
+        let totalWidth = nameWidth + 1 + countWidth
+        let name = truncate(name, to: nameWidth)
+        let leaderCount = max(totalWidth - name.count - count.count - 2, 1)
+        return "\(name) \(String(repeating: Self.leader, count: leaderCount)) \(count)"
     }
 
     private func truncate(_ value: String, to width: Int) -> String {
